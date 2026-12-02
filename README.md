@@ -26,7 +26,7 @@ No menu, `2`/`8` (ou ↑/↓) escolhem a opção, `4`/`6` (ou ←/→) mudam o v
 
 ## Desenvolvimento
 
-Requer apenas [Node.js](https://nodejs.org) 20 ou mais novo. **Não há
+Requer apenas [Node.js](https://nodejs.org) 22 ou mais novo. **Não há
 dependências** para instalar.
 
 ```bash
