@@ -14,6 +14,10 @@ on:
 permissions:
   contents: read
 
+# Actions em versões exatas, todas rodando no Node 24 e publicadas há pelo
+# menos algumas semanas (versões recém-lançadas são as mais visadas em
+# ataques à cadeia de suprimentos). Para atualizar, troque o número à mão.
+
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
@@ -22,11 +26,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: 22
+          package-manager-cache: false # sem dependências, não há o que guardar
 
       # o projeto não tem dependências: não há npm install
       - name: Testes
@@ -37,7 +42,7 @@ jobs:
 
       - name: Envia o build para o Pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist
 
@@ -53,4 +58,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
