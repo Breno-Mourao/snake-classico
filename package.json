@@ -1,0 +1,13 @@
+{
+  "name": "snake-classico",
+  "version": "1.0.0",
+  "description": "Snake no estilo dos celulares de teclas dos anos 2000, em HTML, CSS e JavaScript puros.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
