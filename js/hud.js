@@ -47,6 +47,7 @@ export class Hud {
    * @param {HTMLElement} el.scoreLeft
    * @param {HTMLElement} el.scoreRight
    * @param {HTMLElement} el.lcd
+   * @param {HTMLElement} el.phone  carcaça do aparelho (recebe classes de layout)
    * @param {HTMLElement} el.keypad
    * @param {HTMLMetaElement} el.themeMeta
    */
@@ -143,6 +144,9 @@ export class Hud {
 
   /**
    * Aplica tema, efeito de estática e visibilidade do teclado.
+   * "Teclado oculto" esconde só as teclas numéricas: Menu, OK e Pausa ficam
+   * sempre visíveis, para quem joga deslizando conseguir pausar e voltar
+   * ao menu.
    * @param {import('./config.js').Theme} theme
    * @param {{staticFx: boolean, keypad: boolean}} options
    */
@@ -152,7 +156,7 @@ export class Hud {
     for (const name in vars) style.setProperty(name, vars[name]);
     this.el.themeMeta.content = theme.body[1];
     this.el.lcd.classList.toggle('tela-lcd--sem-estatica', !staticFx);
-    this.el.keypad.hidden = !keypad;
+    this.el.phone.classList.toggle('aparelho--sem-numeros', !keypad);
   }
 
   /* ---------- Teclado do aparelho ---------- */

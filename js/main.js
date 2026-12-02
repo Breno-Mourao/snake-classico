@@ -47,6 +47,7 @@ const haptics = createHaptics(() => settings.vibration);
 const fullscreen = createFullscreen(phone);
 const renderer = new Renderer(/** @type {HTMLCanvasElement} */ ($('campo')), playArea);
 const hud = new Hud({
+  phone,
   overlay,
   scoreLeft: $('placar-esquerda'),
   scoreRight: $('placar-direita'),

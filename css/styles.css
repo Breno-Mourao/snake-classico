@@ -17,6 +17,7 @@
      8. Deitado / telas largas
      9. Tutorial
     10. Telas grandes
+    11. Teclado numérico oculto
    ===================================================================== */
 
 /* ---------- 1. Variáveis ----------
@@ -773,5 +774,32 @@ kbd {
     margin: 0;
     overflow: auto;
     align-self: center;
+  }
+}
+
+/* ---------- 11. Teclado numérico oculto: só Menu, OK e Pausa ----------
+   A faixa de teclas de função fica sempre visível (quem joga deslizando
+   precisa pausar e voltar ao menu) e vai para baixo da tela também com o
+   aparelho deitado, em vez de ocupar uma coluna inteira à direita.
+   Fica no fim do arquivo para vencer as regras de telas grandes e de tela
+   cheia, que têm a mesma especificidade.                                   */
+.aparelho--sem-numeros .teclado__numeros {
+  display: none;
+}
+
+.aparelho.aparelho--sem-numeros .teclado {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+@media (orientation: landscape) {
+  .aparelho--sem-numeros .aparelho__corpo {
+    flex-direction: column;
+  }
+
+  .aparelho--sem-numeros .teclado__funcao .tecla {
+    height: clamp(28px, 5dvh, 44px);
+    font-size: clamp(13px, 2dvh, 16px);
   }
 }
