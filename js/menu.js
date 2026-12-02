@@ -69,11 +69,15 @@ export class Menu {
     this.game.updateScoreboard();
   }
 
-  /** Sobe (-1) ou desce (+1) na lista, dando a volta nas pontas. */
+  /**
+   * Sobe (-1) ou desce (+1) na lista, dando a volta nas pontas.
+   * @returns {boolean} sempre true (a seleção sempre muda)
+   */
   move(delta) {
     const n = this.items().length;
     this.selected = (this.selected + delta + n) % n;
     this.hud.selectMenuItem(this.selected);
+    return true;
   }
 
   /** Seleciona uma opção pelo índice e a confirma (toque/clique). */
@@ -85,6 +89,8 @@ export class Menu {
   /**
    * Muda o valor da opção selecionada (-1/+1) ou confirma (0).
    * Em opções de lista, confirmar avança para o próximo valor.
+   * @returns {boolean} false se nada mudou (ex.: ◄/► em "Novo jogo",
+   *          nível já no limite, nível automático do Acelerando)
    */
   activate(delta) {
     const cfg = this.settings;
@@ -92,15 +98,20 @@ export class Menu {
 
     switch (this.items()[this.selected].id) {
       case 'start':
-        if (delta === 0) this.game.start();
-        return;
+        if (delta !== 0) return false;
+        this.game.start();
+        return true;
       case 'help':
-        if (delta === 0) this.showHelp();
-        return;
-      case 'level':
-        if (MODES[cfg.modeIndex].id === 'accel') break; // nível automático
-        cfg.level = delta ? Math.min(MAX_LEVEL, Math.max(1, cfg.level + delta)) : (cfg.level % MAX_LEVEL) + 1;
+        if (delta !== 0) return false;
+        this.showHelp();
+        return true;
+      case 'level': {
+        if (MODES[cfg.modeIndex].id === 'accel') return false; // nível automático
+        const level = delta ? Math.min(MAX_LEVEL, Math.max(1, cfg.level + delta)) : (cfg.level % MAX_LEVEL) + 1;
+        if (level === cfg.level) return false;
+        cfg.level = level;
         break;
+      }
       case 'mode': cfg.modeIndex = cycle(cfg.modeIndex, MODES.length); break;
       case 'wrap': cfg.wrap = !cfg.wrap; break;
       case 'map': cfg.mapIndex = cycle(cfg.mapIndex, MAPS.length); break;
@@ -117,6 +128,7 @@ export class Menu {
     saveSettings(cfg);
     this.onLookChange();
     this.show();
+    return true;
   }
 
   showHelp() {

@@ -20,7 +20,10 @@ export function createTestGame(overrides = {}) {
     invalidate: noop,
     render: noop
   };
-  const hud = { setScore: noop, showOverlay: noop, hideOverlay: noop, showHeld: noop, showGameOver: noop };
+  const hud = {
+    setScore: noop, showOverlay: noop, hideOverlay: noop, showHeld: noop, showGameOver: noop,
+    showMenu: noop, selectMenuItem: noop, showHelp: noop
+  };
   const sfx = new Proxy({}, { get: () => noop });
   return new Game({ settings, renderer, hud, sfx });
 }

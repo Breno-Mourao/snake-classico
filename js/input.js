@@ -6,7 +6,7 @@ import { KEYMAP, State, SWIPE_PX } from './config.js';
 
 /**
  * @param {object} deps
- * @param {(key: string) => void} deps.press
+ * @param {(key: string) => boolean} deps.press  devolve se a tecla teve efeito
  * @param {import('./game.js').Game} deps.game
  * @param {import('./hud.js').Hud} deps.hud
  * @param {HTMLElement} deps.keypad
@@ -17,7 +17,7 @@ import { KEYMAP, State, SWIPE_PX } from './config.js';
 export function bindInput({ press, game, hud, keypad, playArea, haptics, toggleFullscreen }) {
   bindKeypad(keypad, press, game, haptics);
   bindKeyboard(press, game, hud, toggleFullscreen);
-  bindSwipe(playArea, game);
+  bindSwipe(playArea, game, haptics);
 }
 
 /**
@@ -25,20 +25,22 @@ export function bindInput({ press, game, hud, keypad, playArea, haptics, toggleF
  * esperar o click, que chega ~100 ms depois); nos menus usa o `click`,
  * que é o gesto que o navegador aceita para pedir tela cheia.
  *
- * A vibração sai sempre no `pointerdown`, em qualquer estado: o dedo sente
- * a tecla no instante em que encosta, como num teclado físico.
+ * A vibração só sai quando a tecla teve efeito (ver controller.js), no
+ * mesmo instante em que a ação acontece.
  */
 function bindKeypad(keypad, press, game, haptics) {
   /** Botão já tratado no pointerdown; o click seguinte é ignorado. */
   let handled = null;
+  const pressKey = (button) => {
+    if (press(button.dataset.k)) haptics.tap();
+  };
 
   keypad.addEventListener('pointerdown', (e) => {
     const button = e.target.closest('.tecla');
-    if (button) haptics.tap();
     if (button && game.state === State.PLAY) {
       e.preventDefault();
       handled = button;
-      press(button.dataset.k);
+      pressKey(button);
     }
   });
 
@@ -50,7 +52,7 @@ function bindKeypad(keypad, press, game, haptics) {
       return;
     }
     handled = null;
-    press(button.dataset.k);
+    pressKey(button);
     if (e.detail) button.blur(); // clique de mouse/toque: não deixa o foco preso na tecla
   });
 }
@@ -77,8 +79,12 @@ function bindKeyboard(press, game, hud, toggleFullscreen) {
   });
 }
 
-/** Deslize na tela: cada SWIPE_PX numa direção vira uma curva. */
-function bindSwipe(playArea, game) {
+/**
+ * Deslize na tela: cada SWIPE_PX numa direção vira uma curva.
+ * Vibra só quando a curva é aceita: continuar deslizando na mesma direção
+ * (ou tentar meia-volta) não vibra.
+ */
+function bindSwipe(playArea, game, haptics) {
   let startX = 0, startY = 0, swiping = false;
   const stop = () => { swiping = false; };
 
@@ -92,7 +98,7 @@ function bindSwipe(playArea, game) {
     if (!swiping || !(game.state === State.PLAY || game.isHeld)) return;
     const dx = e.clientX - startX, dy = e.clientY - startY;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
-    game.steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+    if (game.steer(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0))) haptics.tap();
     startX = e.clientX;
     startY = e.clientY;
   }, { passive: true });

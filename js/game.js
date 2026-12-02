@@ -210,22 +210,26 @@ export class Game {
   /**
    * Pede uma curva. Ignora repetir a direção, dar meia-volta ou passar do
    * limite de curvas guardadas.
+   * @returns {boolean} true se a curva foi aceita
    */
   turn(dir) {
     const last = this.lastQueuedDir;
-    if (dir === last || dir === opposite(last) || this.queue.length >= MAX_QUEUED_TURNS) return;
+    if (dir === last || dir === opposite(last) || this.queue.length >= MAX_QUEUED_TURNS) return false;
     this.queue.push(dir);
+    return true;
   }
 
   /**
    * Direção vinda de tecla ou deslize. No estado "pronto" ela também
    * despausa (meia-volta é ignorada e não despausa).
+   * @returns {boolean} true se mudou algo (curva aceita ou jogo retomado)
    */
   steer(dir) {
     if (this.state !== State.READY) return this.turn(dir);
-    if (dir === opposite(this.lastQueuedDir)) return;
+    if (dir === opposite(this.lastQueuedDir)) return false;
     this.turn(dir);
     this.resume();
+    return true;
   }
 
   /* ---------- Passo ---------- */

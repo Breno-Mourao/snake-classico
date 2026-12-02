@@ -23,8 +23,9 @@ test('turn ignora meia-volta, repetição e mais de 3 curvas', () => {
   game.turn(Dir.LEFT);
   game.turn(Dir.RIGHT);
   assert.equal(game.queue.length, 0);
-  game.turn(Dir.UP); game.turn(Dir.LEFT); game.turn(Dir.DOWN); game.turn(Dir.RIGHT);
+  const accepted = [Dir.UP, Dir.LEFT, Dir.DOWN, Dir.RIGHT].map((d) => game.turn(d));
   assert.deepEqual(game.queue, [Dir.UP, Dir.LEFT, Dir.DOWN]);
+  assert.deepEqual(accepted, [true, true, true, false]); // o deslize só vibra quando aceita
 });
 
 test('comer faz crescer e pontua o nível', () => {
@@ -102,8 +103,8 @@ test('pausa → pronto → direção volta a jogar; meia-volta não despausa', (
   game.start();
   game.pause();
   game.ready();
-  game.steer((game.dir + 2) % 4);
+  assert.equal(game.steer((game.dir + 2) % 4), false);
   assert.equal(game.state, State.READY);
-  game.steer(Dir.UP === game.dir ? Dir.RIGHT : Dir.UP);
+  assert.equal(game.steer(Dir.UP === game.dir ? Dir.RIGHT : Dir.UP), true);
   assert.equal(game.state, State.PLAY);
 });
