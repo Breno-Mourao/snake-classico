@@ -97,9 +97,11 @@ export const GHOST_MS = 400;        // quanto tempo seguir redesenhando para o r
 export const GRACE_MS = 200;        // tolerância de último instante (base mínima; usa-se a metade)
 
 export const SWIPE_PX = 14;         // distância do deslize que vira uma curva
-// vibração: motores simples (ERM) mal giram abaixo de ~30 ms, então 15 ms não era sentido
-export const HAPTIC_TAP_MS = 35;     // ao tocar numa tecla do aparelho
-export const HAPTIC_CONFIRM_MS = 80; // ao ligar a opção "Vibração" no menu
+// Vibração. A Vibration API não controla a força do motor, só a duração: vibrar
+// por mais tempo é o que se sente como "mais forte". Motores simples (ERM) mal
+// giram abaixo de ~30 ms; num Galaxy M53, 35 ms foi sentido mas fraco, daí +50%.
+export const HAPTIC_TAP_MS = 52;      // ao tocar numa tecla ou virar com um deslize
+export const HAPTIC_CONFIRM_MS = 120; // ao ligar a opção "Vibração" no menu
 
 /** Chave do localStorage. O formato é compatível com versões anteriores. */
 export const STORAGE_KEY = 'snake-cfg2';
