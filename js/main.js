@@ -15,12 +15,14 @@
  *   controller.js  o que cada tecla faz em cada estado
  *   input.js       teclado físico, teclado do aparelho e deslize
  *   sound.js       bipes
+ *   haptics.js     vibração das teclas
  *   fullscreen.js  tela cheia
  *   effects.js     estática em rajadas
  */
 import { State, THEMES } from './config.js';
 import { loadSettings } from './settings.js';
 import { createSfx } from './sound.js';
+import { createHaptics } from './haptics.js';
 import { Renderer } from './renderer.js';
 import { Hud } from './hud.js';
 import { Game } from './game.js';
@@ -41,6 +43,7 @@ const fsButton = $('botao-tela-cheia');
 
 const settings = loadSettings(matchMedia('(pointer: coarse)').matches);
 const sfx = createSfx(() => settings.sound);
+const haptics = createHaptics(() => settings.vibration);
 const fullscreen = createFullscreen(phone);
 const renderer = new Renderer(/** @type {HTMLCanvasElement} */ ($('campo')), playArea);
 const hud = new Hud({
@@ -61,7 +64,7 @@ function applyLook() {
   game.redrawLayer();
 }
 
-const menu = new Menu({ game, hud, settings, onLookChange: applyLook, fullscreen });
+const menu = new Menu({ game, hud, settings, onLookChange: applyLook, fullscreen, haptics });
 const press = createController({ game, menu, sfx });
 
 /* ---------- Ligações ---------- */
@@ -73,6 +76,7 @@ bindInput({
   hud,
   keypad,
   playArea,
+  haptics,
   toggleFullscreen: fullscreen.available ? fullscreen.toggle : null
 });
 

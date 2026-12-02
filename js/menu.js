@@ -16,20 +16,22 @@ export class Menu {
    * @param {import('./settings.js').Settings} deps.settings
    * @param {() => void} deps.onLookChange  reaplica tema/estática/teclado
    * @param {{available: boolean, isActive: () => boolean, toggle: () => void}} deps.fullscreen
+   * @param {import('./haptics.js').Haptics} deps.haptics
    */
-  constructor({ game, hud, settings, onLookChange, fullscreen }) {
+  constructor({ game, hud, settings, onLookChange, fullscreen, haptics }) {
     this.game = game;
     this.hud = hud;
     this.settings = settings;
     this.onLookChange = onLookChange;
     this.fullscreen = fullscreen;
+    this.haptics = haptics;
     /** Opção selecionada. */
     this.selected = 0;
   }
 
   /**
-   * Opções visíveis agora. "Mapa" só aparece no Labirinto; "Tela cheia"
-   * só se o navegador permitir.
+   * Opções visíveis agora. "Mapa" só aparece no Labirinto; "Vibração" só
+   * em aparelhos que vibram; "Tela cheia" só se o navegador permitir.
    * @returns {import('./hud.js').MenuItem[]}
    */
   items() {
@@ -45,9 +47,12 @@ export class Menu {
       { id: 'level', label: 'Nível', value: mode === 'accel' ? 'Auto' : `◄ ${cfg.level} ►` },
       { id: 'theme', label: 'Tema', value: THEMES[cfg.themeIndex].name },
       { id: 'staticFx', label: 'Estática', value: cfg.staticFx ? 'Ligada' : 'Desligada' },
-      { id: 'sound', label: 'Som', value: cfg.sound ? 'Ligado' : 'Desligado' },
-      { id: 'keypad', label: 'Teclado', value: cfg.keypad ? 'Visível' : 'Oculto' }
+      { id: 'sound', label: 'Som', value: cfg.sound ? 'Ligado' : 'Desligado' }
     );
+    if (this.haptics.available) {
+      items.push({ id: 'vibration', label: 'Vibração', value: cfg.vibration ? 'Ligada' : 'Desligada' });
+    }
+    items.push({ id: 'keypad', label: 'Teclado', value: cfg.keypad ? 'Visível' : 'Oculto' });
     if (this.fullscreen.available) {
       items.push({ id: 'fullscreen', label: 'Tela cheia', value: this.fullscreen.isActive() ? 'Sim' : 'Não' });
     }
@@ -102,6 +107,10 @@ export class Menu {
       case 'theme': cfg.themeIndex = cycle(cfg.themeIndex, THEMES.length); break;
       case 'staticFx': cfg.staticFx = !cfg.staticFx; break;
       case 'sound': cfg.sound = !cfg.sound; break;
+      case 'vibration':
+        cfg.vibration = !cfg.vibration;
+        this.haptics.tap(); // ao ligar, vibra na hora como confirmação
+        break;
       case 'keypad': cfg.keypad = !cfg.keypad; break;
       case 'fullscreen': this.fullscreen.toggle(); break;
     }

@@ -25,7 +25,7 @@ test('migra o formato antigo (modo 1 = Clássico sem paredes)', () => {
 });
 
 test('serializar e ler de volta preserva tudo', () => {
-  const cfg = { ...defaultSettings(), level: 7, modeIndex: 3, wrap: true, staticFx: false, records: { 'time-w': 40 } };
+  const cfg = { ...defaultSettings(), level: 7, modeIndex: 3, wrap: true, staticFx: false, vibration: false, records: { 'time-w': 40 } };
   assert.deepEqual(parseSettings(JSON.parse(JSON.stringify(serializeSettings(cfg)))), cfg);
 });
 

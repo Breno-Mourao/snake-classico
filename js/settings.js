@@ -6,7 +6,7 @@
  * recordes de quem já jogou:
  *
  *   lvl nível · md modo · mp mapa · wr sem paredes · snd som
- *   kp teclado visível · pal tema · fx estática · hi recordes
+ *   vib vibração · kp teclado visível · pal tema · fx estática · hi recordes
  *
  * As funções de conversão (`parseSettings`/`serializeSettings`) são puras
  * e cobertas por testes em `tests/settings.test.js`.
@@ -20,6 +20,7 @@ import { DEFAULT_LEVEL, MAPS, MAX_LEVEL, MODES, STORAGE_KEY, THEMES } from './co
  * @property {number}  mapIndex    índice em MAPS (só no Labirinto)
  * @property {boolean} wrap        true = "Sem paredes" (atravessa a borda)
  * @property {boolean} sound       bipes ligados
+ * @property {boolean} vibration   vibração ao tocar nas teclas do aparelho
  * @property {boolean} keypad      teclado do aparelho visível
  * @property {number}  themeIndex  índice em THEMES
  * @property {boolean} staticFx    efeito de estática e rastro do LCD
@@ -45,6 +46,7 @@ export function defaultSettings(coarsePointer = false) {
     mapIndex: 0,
     wrap: false,
     sound: true,
+    vibration: true,
     keypad: coarsePointer,
     themeIndex: 0,
     staticFx: true,
@@ -87,6 +89,7 @@ export function parseSettings(saved, coarsePointer = false) {
   cfg.mapIndex = intIn(s.mp, 0, MAPS.length - 1, 0);
   cfg.themeIndex = intIn(s.pal, 0, THEMES.length - 1, 0);
   cfg.sound = s.snd !== false;
+  cfg.vibration = s.vib !== false;
   cfg.staticFx = s.fx !== false;
   if (typeof s.kp === 'boolean') cfg.keypad = s.kp;
 
@@ -105,6 +108,7 @@ export function serializeSettings(cfg) {
     mp: cfg.mapIndex,
     wr: cfg.wrap,
     snd: cfg.sound,
+    vib: cfg.vibration,
     kp: cfg.keypad,
     pal: cfg.themeIndex,
     fx: cfg.staticFx,

@@ -97,6 +97,7 @@ export const GHOST_MS = 400;        // quanto tempo seguir redesenhando para o r
 export const GRACE_MS = 200;        // tolerância de último instante (base mínima; usa-se a metade)
 
 export const SWIPE_PX = 14;         // distância do deslize que vira uma curva
+export const HAPTIC_TAP_MS = 15;    // vibração ao tocar numa tecla do aparelho
 
 /** Chave do localStorage. O formato é compatível com versões anteriores. */
 export const STORAGE_KEY = 'snake-cfg2';

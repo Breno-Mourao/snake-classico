@@ -11,10 +11,11 @@ import { KEYMAP, State, SWIPE_PX } from './config.js';
  * @param {import('./hud.js').Hud} deps.hud
  * @param {HTMLElement} deps.keypad
  * @param {HTMLElement} deps.playArea
+ * @param {import('./haptics.js').Haptics} deps.haptics
  * @param {() => void} deps.toggleFullscreen  null se indisponível
  */
-export function bindInput({ press, game, hud, keypad, playArea, toggleFullscreen }) {
-  bindKeypad(keypad, press, game);
+export function bindInput({ press, game, hud, keypad, playArea, haptics, toggleFullscreen }) {
+  bindKeypad(keypad, press, game, haptics);
   bindKeyboard(press, game, hud, toggleFullscreen);
   bindSwipe(playArea, game);
 }
@@ -23,13 +24,17 @@ export function bindInput({ press, game, hud, keypad, playArea, toggleFullscreen
  * Teclado do aparelho. Durante o jogo responde já no `pointerdown` (sem
  * esperar o click, que chega ~100 ms depois); nos menus usa o `click`,
  * que é o gesto que o navegador aceita para pedir tela cheia.
+ *
+ * A vibração sai sempre no `pointerdown`, em qualquer estado: o dedo sente
+ * a tecla no instante em que encosta, como num teclado físico.
  */
-function bindKeypad(keypad, press, game) {
+function bindKeypad(keypad, press, game, haptics) {
   /** Botão já tratado no pointerdown; o click seguinte é ignorado. */
   let handled = null;
 
   keypad.addEventListener('pointerdown', (e) => {
     const button = e.target.closest('.tecla');
+    if (button) haptics.tap();
     if (button && game.state === State.PLAY) {
       e.preventDefault();
       handled = button;
