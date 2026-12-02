@@ -1,0 +1,13 @@
+# build de produção (gerado por npm run build)
+dist/
+
+# dependências e logs
+node_modules/
+npm-debug.log*
+
+# sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
