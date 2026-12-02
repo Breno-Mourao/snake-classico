@@ -109,7 +109,7 @@ export class Menu {
       case 'sound': cfg.sound = !cfg.sound; break;
       case 'vibration':
         cfg.vibration = !cfg.vibration;
-        this.haptics.tap(); // ao ligar, vibra na hora como confirmação
+        this.haptics.confirm(); // ao ligar, vibra na hora como confirmação
         break;
       case 'keypad': cfg.keypad = !cfg.keypad; break;
       case 'fullscreen': this.fullscreen.toggle(); break;

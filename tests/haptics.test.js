@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHaptics } from '../js/haptics.js';
-import { HAPTIC_TAP_MS } from '../js/config.js';
+import { HAPTIC_CONFIRM_MS, HAPTIC_TAP_MS } from '../js/config.js';
 
 /** Navegador falso que registra as vibrações pedidas. */
 const fakeNavigator = (maxTouchPoints = 5) => {
@@ -14,7 +14,9 @@ test('vibra o tempo de tecla quando a preferência está ligada', () => {
   const haptics = createHaptics(() => true, nav);
   assert.equal(haptics.available, true);
   haptics.tap();
-  assert.deepEqual(nav.calls, [HAPTIC_TAP_MS]);
+  haptics.confirm();
+  assert.deepEqual(nav.calls, [HAPTIC_TAP_MS, HAPTIC_CONFIRM_MS]);
+  assert.ok(HAPTIC_TAP_MS >= 30, 'abaixo de ~30 ms motores simples não chegam a vibrar');
 });
 
 test('não vibra com a preferência desligada', () => {

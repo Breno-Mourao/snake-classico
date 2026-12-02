@@ -11,7 +11,7 @@
  * A opção só é oferecida em aparelhos com tela de toque: no computador o
  * navegador até tem `navigator.vibrate`, mas não há motor para vibrar.
  */
-import { HAPTIC_TAP_MS } from './config.js';
+import { HAPTIC_CONFIRM_MS, HAPTIC_TAP_MS } from './config.js';
 
 /**
  * @param {() => boolean} isEnabled consultado a cada toque (preferência "Vibração")
@@ -26,15 +26,20 @@ export function createHaptics(isEnabled, nav = globalThis.navigator) {
     available,
 
     /** Vibração curta de tecla. */
-    tap() {
-      if (!available || !isEnabled()) return;
-      try {
-        nav.vibrate(HAPTIC_TAP_MS);
-      } catch {
-        /* bloqueado pelo navegador: segue sem vibrar */
-      }
-    }
+    tap: () => vibrate(HAPTIC_TAP_MS),
+
+    /** Vibração mais longa, para confirmar que a opção foi ligada. */
+    confirm: () => vibrate(HAPTIC_CONFIRM_MS)
   });
+
+  function vibrate(ms) {
+    if (!available || !isEnabled()) return;
+    try {
+      nav.vibrate(ms);
+    } catch {
+      /* bloqueado pelo navegador: segue sem vibrar */
+    }
+  }
 }
 
 /** @typedef {ReturnType<typeof createHaptics>} Haptics */
