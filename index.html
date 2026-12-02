@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Snake clássico</title>
+<meta name="description" content="Snake no estilo dos celulares de teclas dos anos 2000: cinco modos, labirintos, portais, temas de LCD e controle por teclado ou toque.">
 <!-- cor da barra do navegador no celular; o script troca conforme o tema -->
 <meta name="theme-color" content="#23292e" id="meta-cor-tema">
-<title>Snake clássico</title>
+<!-- ícone embutido: evita uma requisição extra (e o 404 de /favicon.ico) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' rx='1' fill='%239fbfa6'/%3E%3Cpath fill='%23232d21' d='M1 5h4v1H1zM4 2h1v3H4zM4 2h2v1H4zM2 2h1v1H2z'/%3E%3C/svg%3E">
+<!-- fontes: conecta cedo aos dois domínios do Google Fonts (CSS e arquivos .woff2) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- VT323: fonte de pixel do LCD · Rubik: teclas e tutorial -->
-<link href="https://fonts.googleapis.com/css2?family=VT323&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Rubik:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -49,27 +54,27 @@
     <h2 class="tutorial__titulo" id="tutorial-titulo">Como jogar</h2>
     <dl class="tutorial__lista">
       <div class="cartao-tutorial">
-        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z"/></svg></div>
+        <div class="cartao-tutorial__icone" aria-hidden="true"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z"/></svg></div>
         <div><dt>Mover</dt><dd>Deslize o dedo na tela ou use as teclas claras <kbd>2 4 6 8</kbd>.
           <ul><li><b>Computador</b>: setas ou <kbd>W A S D</kbd>.</li><li><b>Teclado numérico</b>: <kbd>8</kbd> sobe, <kbd>2</kbd> desce.</li></ul></dd></div>
       </div>
       <div class="cartao-tutorial">
-        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h1v3H0zM2 0h1v3H2z"/></svg></div>
+        <div class="cartao-tutorial__icone" aria-hidden="true"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h1v3H0zM2 0h1v3H2z"/></svg></div>
         <div><dt>Pausar</dt><dd><kbd>5</kbd>, <kbd>Espaço</kbd> ou <kbd>Enter</kbd>. Trocar de aba também pausa.
           <ul><li><b>Na pausa</b>: o campo continua à vista, a cabeça pisca e dois pontinhos marcam as próximas casas. Já dá para escolher a direção.</li><li><b>Para continuar</b>: aperte <kbd>Enter</kbd> (ou toque na tela) e depois uma direção; a cobra só volta a andar quando você escolher para onde ir.</li></ul></dd></div>
       </div>
       <div class="cartao-tutorial">
-        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z"/></svg></div>
+        <div class="cartao-tutorial__icone" aria-hidden="true"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z"/></svg></div>
         <div><dt>Voltar ao menu</dt><dd><kbd>*</kbd> ou <kbd>Esc</kbd>: o primeiro toque pausa, o segundo abre o menu.
           <ul><li><b>Fim de jogo</b>: <kbd>Enter</kbd> ou <kbd>5</kbd> joga de novo; <kbd>Esc</kbd> ou <kbd>*</kbd> vai ao menu.</li><li><b>No menu</b>: <kbd>2</kbd> <kbd>8</kbd> escolhem, <kbd>4</kbd> <kbd>6</kbd> mudam, <kbd>5</kbd> confirma. Ou toque na opção.</li></ul></dd></div>
       </div>
       <div class="cartao-tutorial">
-        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h3v1H0zM0 2h3v1H0z"/></svg></div>
+        <div class="cartao-tutorial__icone" aria-hidden="true"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h3v1H0zM0 2h3v1H0z"/></svg></div>
         <div><dt>Modos</dt><dd>Troque em <b>Modo</b>, no menu. Cada modo tem seu próprio recorde.
           <ul><li><b>Clássico</b>: só você, a comida e o bônus.</li><li><b>Labirinto</b>: blocos fixos no campo. Escolha o mapa em <b>Mapa</b>: Caixa, Cruz ou Corredores.</li><li><b>Acelerando</b>: começa devagar e fica mais rápido a cada 3 comidas, até a velocidade 9.</li><li><b>Cronômetro</b>: 60 segundos para pontuar o máximo. Pegar o X dá +5 s.</li><li><b>Portais</b>: entre num quadrado vazado e saia pelo outro, na mesma direção.</li></ul></dd></div>
       </div>
       <div class="cartao-tutorial">
-        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h1v1H0zM2 0h1v1H2zM0 2h1v1H0zM2 2h1v1H2z"/></svg></div>
+        <div class="cartao-tutorial__icone" aria-hidden="true"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h1v1H0zM2 0h1v1H2zM0 2h1v1H0zM2 2h1v1H2z"/></svg></div>
         <div><dt>Bordas</dt><dd>Valem para qualquer modo. Troque em <b>Bordas</b>, no menu.
           <ul><li><b>Paredes</b>: borda contínua; encostar nela acaba o jogo.</li><li><b>Sem paredes</b>: borda pontilhada; a cobra atravessa e volta pelo outro lado. Ela dá uma pausa curtinha antes de atravessar, para você poder virar a tempo. Só bater no próprio corpo, num bloco ou acabar o tempo encerra a partida.</li></ul></dd></div>
       </div>
