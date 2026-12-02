@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- cor da barra do navegador no celular; o script troca conforme o tema -->
+<meta name="theme-color" content="#23292e" id="meta-cor-tema">
+<title>Snake clássico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- VT323: fonte de pixel do LCD · Rubik: teclas e tutorial -->
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="pagina">
+
+  <!-- ================= APARELHO ================= -->
+  <section class="aparelho" id="aparelho" aria-label="Celular com o jogo Snake">
+
+    <!-- topo da carcaça: LED, alto-falante e botão de tela cheia -->
+    <header class="aparelho__topo">
+      <span class="aparelho__led" aria-hidden="true"></span>
+      <div class="aparelho__alto-falante" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <button class="aparelho__tela-cheia" id="botao-tela-cheia" type="button" aria-label="Tela cheia" title="Tela cheia (F)">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg>
+      </button>
+    </header>
+
+    <div class="aparelho__corpo">
+      <!-- tela: placar + campo (canvas) + sobreposição de menus + efeito de estática -->
+      <div class="moldura-tela">
+        <div class="tela-lcd" id="tela-lcd">
+          <div class="placar" id="placar"><span id="placar-esquerda">SNAKE</span><span id="placar-direita"></span></div>
+          <div class="area-jogo" id="area-jogo">
+            <canvas class="campo" id="campo" aria-label="Campo do jogo"></canvas>
+            <div class="sobreposicao" id="sobreposicao" aria-live="polite"></div>
+          </div>
+          <div class="estatica" aria-hidden="true"><i class="estatica__faixa" id="faixa-estatica"></i></div>
+        </div>
+      </div>
+
+      <!-- teclado: montado pelo script a partir de SOFT_KEYS e KEYS -->
+      <nav class="teclado" id="teclado" aria-label="Teclado do aparelho"></nav>
+    </div>
+  </section>
+
+  <!-- ================= TUTORIAL ================= -->
+  <aside class="tutorial" aria-labelledby="tutorial-titulo">
+    <h2 class="tutorial__titulo" id="tutorial-titulo">Como jogar</h2>
+    <dl class="tutorial__lista">
+      <div class="cartao-tutorial">
+        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M1 0h1v1H1zM0 1h1v1H0zM2 1h1v1H2zM1 2h1v1H1z"/></svg></div>
+        <div><dt>Mover</dt><dd>Deslize o dedo na tela ou use as teclas claras <kbd>2 4 6 8</kbd>.
+          <ul><li><b>Computador</b>: setas ou <kbd>W A S D</kbd>.</li><li><b>Teclado numérico</b>: <kbd>8</kbd> sobe, <kbd>2</kbd> desce.</li></ul></dd></div>
+      </div>
+      <div class="cartao-tutorial">
+        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h1v3H0zM2 0h1v3H2z"/></svg></div>
+        <div><dt>Pausar</dt><dd><kbd>5</kbd>, <kbd>Espaço</kbd> ou <kbd>Enter</kbd>. Trocar de aba também pausa.
+          <ul><li><b>Na pausa</b>: o campo continua à vista, a cabeça pisca e dois pontinhos marcam as próximas casas. Já dá para escolher a direção.</li><li><b>Para continuar</b>: aperte <kbd>Enter</kbd> (ou toque na tela) e depois uma direção; a cobra só volta a andar quando você escolher para onde ir.</li></ul></dd></div>
+      </div>
+      <div class="cartao-tutorial">
+        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M1 0h1v1H1zM0 1h3v1H0zM1 2h1v1H1z"/></svg></div>
+        <div><dt>Voltar ao menu</dt><dd><kbd>*</kbd> ou <kbd>Esc</kbd>: o primeiro toque pausa, o segundo abre o menu.
+          <ul><li><b>Fim de jogo</b>: <kbd>Enter</kbd> ou <kbd>5</kbd> joga de novo; <kbd>Esc</kbd> ou <kbd>*</kbd> vai ao menu.</li><li><b>No menu</b>: <kbd>2</kbd> <kbd>8</kbd> escolhem, <kbd>4</kbd> <kbd>6</kbd> mudam, <kbd>5</kbd> confirma. Ou toque na opção.</li></ul></dd></div>
+      </div>
+      <div class="cartao-tutorial">
+        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h3v1H0zM0 2h3v1H0z"/></svg></div>
+        <div><dt>Modos</dt><dd>Troque em <b>Modo</b>, no menu. Cada modo tem seu próprio recorde.
+          <ul><li><b>Clássico</b>: só você, a comida e o bônus.</li><li><b>Labirinto</b>: blocos fixos no campo. Escolha o mapa em <b>Mapa</b>: Caixa, Cruz ou Corredores.</li><li><b>Acelerando</b>: começa devagar e fica mais rápido a cada 3 comidas, até a velocidade 9.</li><li><b>Cronômetro</b>: 60 segundos para pontuar o máximo. Pegar o X dá +5 s.</li><li><b>Portais</b>: entre num quadrado vazado e saia pelo outro, na mesma direção.</li></ul></dd></div>
+      </div>
+      <div class="cartao-tutorial">
+        <div class="cartao-tutorial__icone"><svg viewBox="0 0 3 3"><path fill="currentColor" d="M0 0h1v1H0zM2 0h1v1H2zM0 2h1v1H0zM2 2h1v1H2z"/></svg></div>
+        <div><dt>Bordas</dt><dd>Valem para qualquer modo. Troque em <b>Bordas</b>, no menu.
+          <ul><li><b>Paredes</b>: borda contínua; encostar nela acaba o jogo.</li><li><b>Sem paredes</b>: borda pontilhada; a cobra atravessa e volta pelo outro lado. Ela dá uma pausa curtinha antes de atravessar, para você poder virar a tempo. Só bater no próprio corpo, num bloco ou acabar o tempo encerra a partida.</li></ul></dd></div>
+      </div>
+    </dl>
+    <p class="tutorial__nota">No menu, <b>Tema</b> troca as cores da tela e do aparelho e <b>Estática</b> liga ou desliga o efeito de tela. Tela cheia: botão no canto do aparelho ou <kbd>F</kbd>. Recorde salvo por modo neste navegador.</p>
+  </aside>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

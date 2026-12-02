@@ -1,0 +1,198 @@
+/* =====================================================================
+   SNAKE CLÁSSICO — folha de estilos
+   Ideia: a página é um celular de teclas dos anos 2000. O LCD ocupa todo
+   o espaço que sobrar; o teclado fica embaixo (em pé) ou à direita (deitado).
+   Mobile first: as regras base são do celular em pé; as @media ampliam.
+   ===================================================================== */
+
+/* ---------- Variáveis ----------
+   --lcd-* .......... cores da tela (fundo e pixel)
+   --corpo-1..3 ..... degradê da carcaça
+   --tecla-* ........ teclas numéricas (degradê, número, letras)
+   --funcao-* ....... teclas Menu/Pausa
+   --ok-* ........... tecla OK
+   --icone .......... ícones sobre a carcaça (botão de tela cheia)
+   --aro ............ aro em volta da moldura da tela
+   O script sobrescreve todas ao trocar de tema (ver THEMES no JS).      */
+:root{
+  color-scheme:light dark;
+  --lcd-fundo:#9fbfa6;--lcd-pixel:#232d21;
+  --corpo-1:#3e474e;--corpo-2:#23292e;--corpo-3:#121518;
+  --tecla-1:#59636a;--tecla-2:#373f45;--tecla-texto:#e8eef0;--tecla-letras:#b6c2c7;
+  --funcao-1:#2c3338;--funcao-2:#171b1f;--funcao-texto:#c9d3d7;
+  --ok-1:#6a757c;--ok-2:#434c52;--ok-texto:#f2f5f6;
+  --icone:#d9e3df;--aro:#2a3136;
+  /* página (fora do aparelho), com versões clara e escura */
+  --pagina-fundo:light-dark(#c3ccc7,#0a0d0c);
+  --texto:light-dark(#141a17,#dfe7e3);
+  --texto-suave:light-dark(#3f4b46,#93a39c);
+  --cartao:light-dark(#ffffff80,#ffffff0b);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pagina-fundo);color:var(--texto);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+
+/* ---------- Página: aparelho + tutorial ---------- */
+.pagina{display:flex;flex-direction:column;gap:22px;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+
+/* ---------- Aparelho (carcaça) ----------
+   Altura = tela menos 66 px, para o título do tutorial aparecer no pé.   */
+.aparelho{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:10px;
+  height:calc(100vh - 66px);height:calc(100dvh - 66px);min-height:300px;
+  padding:12px 18px 22px;border-radius:34px 34px 46px 46px;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(155deg,var(--corpo-1) 0%,var(--corpo-2) 45%,var(--corpo-3) 100%);
+  box-shadow:0 24px 40px -18px #000b,inset 0 2px 0 #ffffff1f,inset 0 -6px 12px #0008,inset 0 0 0 1.5px #ffffff0d;
+  transition:background .3s}
+/* textura de plástico: brilho difuso no ombro + grão fino (SVG de ruído) */
+.aparelho::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.9;
+  background:radial-gradient(110% 55% at 18% 0%,#ffffff1c,transparent 62%),radial-gradient(80% 40% at 90% 100%,#ffffff0a,transparent 70%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* em tela cheia só o aparelho ocupa o monitor */
+.aparelho:fullscreen{width:100vw;height:100vh;border-radius:0;padding:clamp(16px,3vmin,40px)}
+
+/* topo: LED · alto-falante · botão de tela cheia */
+.aparelho__topo{flex:none;height:34px;display:grid;grid-template-columns:40px 1fr 40px;align-items:center}
+.aparelho__led{justify-self:center;width:7px;height:7px;border-radius:50%;opacity:.85;background:var(--lcd-fundo);box-shadow:0 0 6px var(--lcd-fundo),inset 0 -1px 1px #0006}
+.aparelho__alto-falante{grid-column:2;justify-self:center;display:flex;gap:7px}
+.aparelho__alto-falante i{width:6px;height:6px;border-radius:50%;background:#050607;box-shadow:inset 0 1px 1px #000,0 1px 0 #ffffff1c}
+.aparelho__tela-cheia{grid-column:3;width:40px;height:34px;border:0;border-radius:10px;cursor:pointer;display:grid;place-items:center;
+  color:var(--icone);background:color-mix(in srgb,var(--icone) 12%,transparent)}
+.aparelho__tela-cheia:hover{background:color-mix(in srgb,var(--icone) 22%,transparent)}
+.aparelho__tela-cheia:focus-visible{outline:2px solid #9fe0b8}
+
+/* corpo: tela + teclado (coluna em pé, linha deitado) */
+.aparelho__corpo{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- Tela ---------- */
+/* moldura preta em volta do LCD, com aro em relevo */
+.moldura-tela{flex:1;min-height:0;display:flex;padding:clamp(12px,2.2vmin,26px);background:#0a0c0e;border-radius:22px 22px 30px 30px;
+  box-shadow:inset 0 2px 6px #000,0 0 0 2px var(--aro),0 1px 0 3px #ffffff0c}
+/* LCD: container de tamanho, para as fontes seguirem a tela (cqw/cqh) */
+.tela-lcd{flex:1;min-height:0;position:relative;overflow:hidden;container-type:size;display:flex;flex-direction:column;
+  padding:6px 8px 8px;border-radius:7px;background:var(--lcd-fundo);color:var(--lcd-pixel);transition:background .3s;
+  box-shadow:inset 0 0 26px color-mix(in srgb,var(--lcd-pixel) 45%,transparent)}
+/* grade de subpixels do LCD */
+.tela-lcd::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,#0000 0 2px,color-mix(in srgb,var(--lcd-pixel) 6%,transparent) 2px 3px),
+             repeating-linear-gradient(90deg,#0000 0 2px,color-mix(in srgb,var(--lcd-pixel) 4%,transparent) 2px 3px)}
+/* placar: pontos à esquerda; nível/velocidade/tempo/bônus à direita */
+.placar{flex:none;display:flex;justify-content:space-between;gap:12px;padding:0 2px 6px;white-space:nowrap;
+  font:clamp(18px,min(8.5cqw,7cqh),44px)/1.1 VT323,monospace}
+/* área do jogo: centraliza o canvas (escala inteira, pode sobrar margem) */
+.area-jogo{flex:1;min-height:0;position:relative;display:grid;place-items:center;touch-action:none}
+.campo{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ---------- Sobreposição (menu, ajuda, pausa, fim) ---------- */
+/* safe center: se não couber, alinha no topo e rola, em vez de cortar o título */
+.sobreposicao{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:.2em;
+  padding:3% 5%;overflow:auto;scrollbar-width:none;text-align:center;background:var(--lcd-fundo);
+  font:clamp(13px,min(8.6cqw,5.2cqh),46px)/1.12 VT323,monospace}
+.sobreposicao::-webkit-scrollbar{display:none}
+.sobreposicao__titulo{font-size:min(1.7em,11cqh);line-height:1;letter-spacing:.06em;margin-bottom:.15em}
+.sobreposicao__dica{display:block;font-size:.82em;opacity:.85}
+/* pausa e pronto: fundo transparente, campo visível; etiquetas no topo e no rodapé */
+.sobreposicao--pausa{background:transparent;justify-content:space-between;padding:3% 3%;cursor:pointer}
+.etiqueta-lcd{background:var(--lcd-pixel);color:var(--lcd-fundo);padding:.04em .5em;line-height:1.1;white-space:nowrap}
+.pausa__titulo{font-size:clamp(20px,min(10cqw,8cqh),56px);letter-spacing:.08em}
+.pausa__dica{font-size:clamp(13px,min(5.4cqw,4.4cqh),30px)}
+/* telas de status (pausa/fim) têm poucas linhas: texto maior */
+.sobreposicao--status{font-size:clamp(20px,min(12.5cqw,10cqh),60px);gap:.15em}
+.sobreposicao--status .sobreposicao__titulo{font-size:min(1.5em,13.5cqw);white-space:nowrap;margin-bottom:.3em}
+/* lista do menu: rótulo à esquerda, valor à direita; a selecionada fica invertida */
+.menu-opcoes{list-style:none;margin:0;padding:0;width:100%;max-width:20em}
+.menu-opcoes li{display:flex;justify-content:space-between;gap:1em;padding:.06em .4em;white-space:nowrap;cursor:pointer}
+.menu-opcoes li.selecionada{background:var(--lcd-pixel);color:var(--lcd-fundo)}
+.ajuda{display:grid;gap:.25em;max-width:24em;text-align:start;font-size:.85em}
+.ajuda b{font-weight:400;text-decoration:underline}
+
+/* ---------- Estática (efeito de LCD) ----------
+   ruído fino tremulando sempre + faixa grossa que o script dispara em
+   rajadas aleatórias. Sem mix-blend-mode (caro): o ruído já é escuro.   */
+.estatica{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden;border-radius:inherit;contain:strict}
+.estatica::before{content:"";position:absolute;inset:-60px;opacity:.12;will-change:transform;animation:ruido .45s steps(5) infinite;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* faixa: leve tom + grão graúdo; a máscara forma a faixa principal (embaixo) e três ecos (acima) */
+.estatica__faixa{position:absolute;left:0;right:0;top:0;height:40%;opacity:0;will-change:transform,opacity;image-rendering:pixelated;
+  animation:grao .32s steps(4) infinite;
+  background:linear-gradient(color-mix(in srgb,var(--lcd-pixel) 9%,transparent),color-mix(in srgb,var(--lcd-pixel) 9%,transparent)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 -.68'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/150px 150px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#0004 7%,transparent 13%,#0006 22%,transparent 29%,#0006 39%,transparent 46%,#0009 55%,#000a 66%,#000a 80%,transparent 94%);
+          mask-image:linear-gradient(180deg,transparent 0,#0004 7%,transparent 13%,#0006 22%,transparent 29%,#0006 39%,transparent 46%,#0009 55%,#000a 66%,#000a 80%,transparent 94%)}
+@keyframes ruido{0%,100%{transform:translate(0,0)}20%{transform:translate(-23px,17px)}40%{transform:translate(19px,-31px)}60%{transform:translate(-37px,-9px)}80%{transform:translate(11px,29px)}}
+@keyframes grao{0%,100%{background-position:0 0,0 0}25%{background-position:0 0,-41px 23px}50%{background-position:0 0,29px -37px}75%{background-position:0 0,-17px -11px}}
+.tela-lcd--sem-estatica .estatica{display:none}
+@media (prefers-reduced-motion:reduce){.estatica::before,.estatica__faixa{animation:none}.estatica__faixa{display:none}}
+
+/* ---------- Teclado do aparelho ---------- */
+.teclado{flex:none;display:flex;flex-direction:column;gap:12px;padding:0 2px}
+.teclado__funcao{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:12px;align-items:center}
+.teclado__numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px}
+/* tecla numérica (base de todas as teclas) */
+.tecla{height:clamp(42px,6.6dvh,58px);border:0;border-radius:22px 22px 26px 26px/18px 18px 26px 26px;cursor:pointer;touch-action:manipulation;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(var(--tecla-1),var(--tecla-2));color:var(--tecla-texto);font:700 clamp(18px,5.2vw,24px)/1 Rubik,sans-serif;
+  box-shadow:0 3px 0 #07090a,0 5px 8px #0008,inset 0 1px 0 #ffffff40}
+.tecla__numero{display:flex;align-items:center;gap:.3em}
+.tecla__seta{font-style:normal;font-size:.55em;opacity:.8}
+.tecla__letras{font:500 13px/1 Rubik,sans-serif;letter-spacing:.04em;color:var(--tecla-letras)}
+/* teclas de direção (2 4 6 8) ganham a cor da tela */
+.tecla--direcao{background:linear-gradient(color-mix(in srgb,var(--lcd-fundo) 88%,#fff),color-mix(in srgb,var(--lcd-fundo) 70%,#000));color:var(--lcd-pixel)}
+.tecla--direcao .tecla__letras{color:var(--lcd-pixel)}
+/* teclas de função (Menu, Pausa) e OK */
+.tecla--funcao{height:clamp(34px,4.8dvh,44px);border-radius:14px 14px 20px 20px;background:linear-gradient(var(--funcao-1),var(--funcao-2));color:var(--funcao-texto);font:500 14px/1 Rubik,sans-serif}
+.tecla--ok{border-radius:999px;background:linear-gradient(var(--ok-1),var(--ok-2));color:var(--ok-texto);font:700 16px/1 Rubik,sans-serif;letter-spacing:.08em}
+/* pressionada (toque ou tecla física) */
+.tecla:active,.tecla--pressionada{transform:translateY(2px);box-shadow:0 1px 0 #07090a,0 2px 4px #0008,inset 0 1px 0 #ffffff40}
+.tecla:focus-visible{outline:3px solid #9fe0b8;outline-offset:2px}
+
+/* ---------- Deitado / telas largas: teclado vira coluna à direita ---------- */
+@media (orientation:landscape){
+  .aparelho__corpo{flex-direction:row}
+  .teclado{width:clamp(180px,22vw,360px);justify-content:center;gap:clamp(6px,1.6dvh,20px)}
+  .teclado__funcao{gap:clamp(8px,1.2vw,18px)}
+  .teclado__numeros{gap:clamp(6px,1.4dvh,18px) clamp(8px,1.2vw,18px)}
+  .teclado__numeros .tecla{height:clamp(34px,calc((100dvh - 210px)/5),120px);gap:.12em;font-size:clamp(15px,4.4dvh,44px);
+    border-radius:clamp(16px,2.4dvh,30px) clamp(16px,2.4dvh,30px) clamp(20px,3dvh,36px) clamp(20px,3dvh,36px)}
+  .teclado__numeros .tecla__letras{font-size:clamp(12px,2.1dvh,22px)}
+  .teclado__funcao .tecla{height:clamp(28px,6dvh,66px);font-size:clamp(13px,2.4dvh,24px)}
+  .teclado__funcao .tecla--ok{font-size:clamp(14px,2.8dvh,28px)}
+  .aparelho:fullscreen .teclado{width:clamp(200px,26vw,480px)}
+}
+/* celular deitado (pouca altura): topo e margens mais finos */
+@media (orientation:landscape) and (max-height:500px){
+  .aparelho__topo,.aparelho__tela-cheia{height:26px}
+  .aparelho{padding:8px 16px 14px}
+}
+
+/* ---------- Tutorial ("Como jogar") ---------- */
+.tutorial{width:100%;max-width:640px;margin:0 auto;font-size:15px;line-height:1.5}
+.tutorial__titulo{font:700 clamp(20px,5vw,24px)/1.2 Rubik,sans-serif;margin:4px 2px 12px}
+.tutorial__lista{margin:0;display:grid;gap:10px}
+.cartao-tutorial{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;padding:12px 14px;border-radius:16px;background:var(--cartao)}
+.cartao-tutorial__icone{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--lcd-fundo);color:var(--lcd-pixel)}
+.cartao-tutorial__icone svg{width:24px;height:24px;shape-rendering:crispEdges}
+.cartao-tutorial dt{font-weight:700}
+.cartao-tutorial dd{margin:2px 0 0;color:var(--texto-suave)}
+.cartao-tutorial ul{list-style:none;margin:6px 0 0;padding:0}
+.cartao-tutorial li{padding-left:.9em;text-indent:-.9em}
+.cartao-tutorial li+li{margin-top:4px}
+.cartao-tutorial li::before{content:"· ";color:var(--lcd-pixel)}
+.cartao-tutorial li b{color:var(--texto);font-weight:500}
+.tutorial__nota{margin:12px 2px 0;font-size:max(13px,.9em);color:var(--texto-suave)}
+kbd{font:500 max(13px,.88em)/1 Rubik,sans-serif;padding:2px 6px;border-radius:6px;white-space:nowrap;background:light-dark(#1d24210f,#ffffff17)}
+@media (min-width:700px){.tutorial{font-size:16px}}
+
+/* ---------- Telas grandes: aparelho na altura toda, tutorial ao lado ---------- */
+@media (min-width:1000px) and (min-height:560px){
+  body{overflow:hidden}
+  .pagina{flex-direction:row;height:100vh;height:100dvh;padding:clamp(16px,2.4vw,40px);gap:clamp(20px,2.4vw,40px)}
+  .aparelho{flex:1;height:auto;padding:clamp(16px,2.2vmin,30px) clamp(22px,2.8vmin,40px) clamp(24px,3vmin,44px);border-radius:44px 44px 56px 56px}
+  .aparelho .teclado{width:clamp(200px,17vw,330px)}
+  .tutorial{flex:none;width:clamp(280px,24vw,360px);max-width:none;max-height:100%;margin:0;overflow:auto;align-self:center}
+}
